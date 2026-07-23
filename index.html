@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post-Test Pemahaman WMS Site Bayan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <header class="bg-slate-800 border-b border-slate-700 py-4 px-6 shadow-md">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-amber-500 text-slate-900 font-bold p-2 rounded-xl text-lg">WMS</div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-100">Post-Test Pemahaman WMS</h1>
+                    <p class="text-xs text-slate-400">Site Bayan Logistics Department</p>
+                </div>
+            </div>
+            <div id="header-user-info" class="hidden text-right text-sm">
+                <p id="h-name" class="font-semibold text-amber-400"></p>
+                <p id="h-details" class="text-xs text-slate-400"></p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-2xl w-full mx-auto p-4 sm:p-6 my-auto flex-grow flex items-center justify-center">
+        
+        <!-- CARD 1: REGISTRATION FORM -->
+        <div id="reg-card" class="bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 w-full shadow-2xl">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Formulir Peserta Test</h2>
+                <p class="text-sm text-slate-400">Silakan masukkan identitas diri Anda sebelum memulai post-test WMS.</p>
+            </div>
+            <form id="reg-form" onsubmit="startQuiz(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Nama Lengkap</label>
+                    <input type="text" id="input-name" required placeholder="Contoh: Budi Santoso" 
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">NIK (Nomor Induk Karyawan)</label>
+                    <input type="text" id="input-nik" required placeholder="Contoh: BYN-12345" 
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Jabatan / Posisi</label>
+                    <input type="text" id="input-jabatan" required placeholder="Contoh: Warehouse Admin / Storeman" 
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Site</label>
+                    <input type="text" id="input-site" required placeholder="Contoh: Site Bayan" 
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3.5 px-4 rounded-xl transition duration-200 shadow-lg mt-4">
+                    Mulai Test Sekarang &rarr;
+                </button>
+            </form>
+        </div>
+
+        <!-- CARD 2: QUIZ INTERFACE -->
+        <div id="quiz-card" class="hidden bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 w-full shadow-2xl">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+                <span id="question-progress" class="text-sm font-medium text-amber-400 bg-amber-950/50 px-3 py-1 rounded-full border border-amber-800/50">Pertanyaan 1 dari 10</span>
+                <span id="score-live" class="text-sm text-slate-400">Skor Sementar: 0</span>
+            </div>
+            
+            <h3 id="question-text" class="text-lg sm:text-xl font-semibold text-white mb-6 leading-relaxed"></h3>
+            
+            <div id="options-container" class="space-y-3 mb-6">
+                <!-- Dynamic Options injected here -->
+            </div>
+
+            <div class="flex justify-between items-center pt-4 border-t border-slate-700">
+                <button id="btn-prev" onclick="prevQuestion()" class="hidden bg-slate-700 hover:bg-slate-600 text-slate-200 px-4 py-2 rounded-xl text-sm font-medium transition">
+                    &larr; Sebelumnya
+                </button>
+                <div class="ml-auto">
+                    <button id="btn-next" onclick="nextQuestion()" disabled class="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 px-6 py-2.5 rounded-xl text-sm font-bold transition shadow-lg">
+                        Selanjutnya &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD 3: RESULT INTERFACE -->
+        <div id="result-card" class="hidden bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 w-full shadow-2xl text-center">
+            <div class="w-16 h-16 bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold" id="result-icon">🏆</div>
+            <h2 class="text-2xl font-bold text-white mb-1">Test Selesai!</h2>
+            <p class="text-sm text-slate-400 mb-6">Terima kasih telah berpartisipasi dalam post-test pemahaman WMS Site Bayan.</p>
+            
+            <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 mb-6 text-left space-y-2">
+                <div class="flex justify-between"><span class="text-slate-400 text-sm">Nama:</span> <span id="res-name" class="font-medium text-white"></span></div>
+                <div class="flex justify-between"><span class="text-slate-400 text-sm">NIK:</span> <span id="res-nik" class="font-medium text-white"></span></div>
+                <div class="flex justify-between"><span class="text-slate-400 text-sm">Jabatan:</span> <span id="res-jabatan" class="font-medium text-white"></span></div>
+                <div class="flex justify-between"><span class="text-slate-400 text-sm">Site:</span> <span id="res-site" class="font-medium text-white"></span></div>
+                <hr class="border-slate-800 my-2">
+                <div class="flex justify-between items-center"><span class="text-slate-300 font-semibold">Skor Akhir:</span> <span id="res-score" class="text-2xl font-bold text-amber-400">0 / 100</span></div>
+            </div>
+
+            <button onclick="resetApp()" class="bg-slate-700 hover:bg-slate-600 text-white font-medium py-2.5 px-6 rounded-xl transition text-sm">
+                Ulangi Test
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="text-center py-4 text-xs text-slate-500 border-t border-slate-800">
+        &copy; 2026 Warehouse Management System - Site Bayan Logistics
+    </footer>
+
+    <script>
+        // Kunci jawaban telah divalidasi dan disinkronkan sesuai data SOP Site Bayan
+        const questions = [
+            {
+                question: "T-Code yang digunakan untuk membuat Master Data Bin adalah …",
+                options: [
+                    "LT06",
+                    "LS01N",
+                    "MIGO",
+                    "VL31N"
+                ],
+                correct: 1
+            },
+            {
+                question: "Pada saat membuat Inbound Delivery menggunakan T-Code VL31N, data utama yang harus diisi adalah …",
+                options: [
+                    "Warehouse Number dan Bin",
+                    "Supplier dan Purchase Order",
+                    "Plant dan Movement Type",
+                    "Sloc dan Batch"
+                ],
+                correct: 1
+            },
+            {
+                question: "Proses GR PO by Inbound Delivery dilakukan menggunakan T-Code …",
+                options: [
+                    "LT06",
+                    "LS01N",
+                    "MIGO",
+                    "VL31N"
+                ],
+                correct: 2
+            },
+            {
+                question: "Setelah melakukan Good Receipt Inbound Delivery, langkah selanjutnya adalah …",
+                options: [
+                    "Konfirmasi TO",
+                    "Create TO (Transfer Order)",
+                    "Print Label",
+                    "Stock Transfer Order"
+                ],
+                correct: 1
+            },
+            {
+                question: "Untuk melakukan Good Issue terhadap STO, T-Code yang digunakan adalah …",
+                options: [
+                    "MIGO",
+                    "VL31N",
+                    "LT12",
+                    "LT06"
+                ],
+                correct: 0
+            },
+            {
+                question: "Pada proses GR untuk STO, nomor apa yang harus dimasukkan?",
+                options: [
+                    "Nomor MO",
+                    "Nomor PO STO",
+                    "Nomor Delivery",
+                    "Nomor TO"
+                ],
+                correct: 1
+            },
+            {
+                question: "Setelah proses GI MO (Good Issue untuk Manufacturing Order), sistem otomatis masuk ke T-Code …",
+                options: [
+                    "LT01",
+                    "LT06",
+                    "LT12",
+                    "VL31N"
+                ],
+                correct: 1
+            },
+            {
+                question: "Proses membuat Transfer Order berdasarkan dokumen material (GR/GI/TF) dilakukan dengan T-Code …",
+                options: [
+                    "LT12",
+                    "LT01",
+                    "LT06",
+                    "LS01N"
+                ],
+                correct: 2
+            },
+            {
+                question: "Untuk melakukan konfirmasi Transfer Order, T-Code yang digunakan adalah …",
+                options: [
+                    "LT12",
+                    "LT01",
+                    "MIGO",
+                    "VL31N"
+                ],
+                correct: 0
+            },
+            {
+                question: "Jika pada saat stock opname ditemukan perbedaan stok, sistem akan masuk ke proses …",
+                options: [
+                    "GR/GI Adjustment",
+                    "Analyze Stock Differences",
+                    "Report Shorted and Over Stock",
+                    "Decision to Adjust"
+                ],
+                correct: 1
+            },
+            {
+                question: "Dalam Transfer Bin LT01, data yang wajib diisi antara lain …",
+                options: [
+                    "Warehouse Number, Movement Type, Material Code, Qty",
+                    "Supplier, PO, Batch, Sloc",
+                    "TO Number, Plant, Delivery Date, Material Code",
+                    "Storage Type, Delivery Qty, Plant, Sloc"
+                ],
+                correct: 0
+            },
+            {
+                question: "Nomor TO (Transfer Order) akan muncul setelah proses …",
+                options: [
+                    "Create Bin",
+                    "Save di LT06 atau LT01",
+                    "GR by Inbound Delivery",
+                    "GI STO"
+                ],
+                correct: 1
+            },
+            {
+                question: "Untuk mencetak dokumen TO di SAP WM, T-Code yang digunakan adalah …",
+                options: [
+                    "LT06",
+                    "MIGO",
+                    "ZWM_MENU",
+                    "VL31N"
+                ],
+                correct: 2
+            },
+            {
+                question: "Printer default yang digunakan untuk mencetak dokumen TO adalah …",
+                options: [
+                    "Epson LX-310",
+                    "ZD230-ZPL",
+                    "HP Laserjet",
+                    "Canon LBP-2900"
+                ],
+                correct: 0
+            },
+            {
+                question: "Printer default yang digunakan untuk mencetak label adalah …",
+                options: [
+                    "Epson LX-310",
+                    "ZD230-ZPL",
+                    "HP Deskjet",
+                    "Canon LBP-2900"
+                ],
+                correct: 1
+            },
+            {
+                question: "Dalam proses stock opname, suatu barang tercatat lebih sedikit di sistem dibandingkan fisik. Bagaimana proses sistem menampung selisih tersebut?",
+                options: [
+                    "Membuat Transfer Order baru.",
+                    "Menyimpan di Storage Type 999.",
+                    "Mengalihkan ke vendor.",
+                    "Menghapus selisih dari data."
+                ],
+                correct: 1
+            },
+            {
+                question: "Seorang staff warehouse sudah membuat Inventory Record, tetapi lupa melakukan Perform Counting. Apa akibatnya pada alur proses?",
+                options: [
+                    "Proses berhenti, tidak bisa lanjut ke input hasil stock count",
+                    "Sistem otomatis mengisi jumlah barang.",
+                    "Accounting staff bisa langsung melakukan Adjustment.",
+                    "Stok dianggap sudah benar tanpa pengecekan."
+                ],
+                correct: 0
+            },
+            {
+                question: "suatu barang tercatat ganda pada sistem, sehingga hasil perhitungan menunjukkan over stock. Proses mana yang membantu mengidentifikasi masalah ini?",
+                options: [
+                    "Analyze Stock Differences",
+                    "Create Inventory Record",
+                    "GR/GI Adjustment",
+                    "End"
+                ],
+                correct: 0
+            },
+            {
+                question: "Dalam proses pengelolaan gudang di SAP, terdapat tahapan pembuatan lokasi penyimpanan (Storage Bin). Siapa yang bertanggung jawab membuat Storage Bin dalam proses tersebut?",
+                options: [
+                    "Warehouse Staff",
+                    "MDM (Master Data Management) Team",
+                    "Accounting Staff",
+                    "Vendor"
+                ],
+                correct: 1
+            },
+            {
+                question: "Dalam aktivitas gudang, setiap kali terjadi perpindahan barang (penerimaan atau pengeluaran barang), sistem SAP akan membuat dokumen yang dihasilkan dari proses Goods Movement disebut …",
+                options: [
+                    "Transfer Order Document",
+                    "Material Document",
+                    "Delivery Document",
+                    "Purchase Requisition"
+                ],
+                correct: 1
+            },
+            {
+                question: "Saat membuat Storage Bin di SAP, Informasi apa saja yang wajib diisi agar sistem dapat mengenali lokasi penyimpanan dengan benar ?",
+                options: [
+                    "Plant, Storage Location, Movement Type",
+                    "Storage Type, Section, Bin Type, Capacity",
+                    "Material Code, Vendor, Purchase Order Number",
+                    "Batch, Delivery Number, Invoice Number"
+                ],
+                correct: 1
+            },
+            {
+                question: "Ketika barang sudah dipindahkan atau ditempatkan ke lokasi penyimpanan (Putaway) maupun diambil dari lokasi (Picking), sistem SAP akan membuat dokumen instruksi perpindahan barang di dalam gudang yang disebut",
+                options: [
+                    "Purchase Order Document",
+                    "Transfer Order Document",
+                    "Goods Receipt Document",
+                    "Invoice Document"
+                ],
+                correct: 1
+            },
+            {
+                question: "Apa yang harus dilakukan ketika proses penerimaan barang (receiving), Anda menemukan bahwa jumlah fisik barang berbeda dengan yang tercatat di dokumen PO ?",
+                options: [
+                    "Menerima semua barang dan membiarkan sistem menyesuaikan.",
+                    "Menolak seluruh barang yang datang.",
+                    "Mencatat perbedaan melalui sistem (misalnya MIGO) dan melakukan quality check.",
+                    "Meminta vendor mengirim ulang dokumen baru."
+                ],
+                correct: 2
+            },
+            {
+                question: "Seorang operator gudang menaruh barang ke lokasi penyimpanan yang berbeda dari Storage Bin yang tercatat di sistem. Risiko apa yang paling mungkin terjadi?",
+                options: [
+                    "Barang lebih cepat ditemukan.",
+                    "Stok sistem tidak sesuai dengan lokasi fisik.",
+                    "Sistem otomatis memperbaiki lokasi penyimpanan.",
+                    "Tidak ada dampak pada operasional."
+                ],
+                correct: 1
+            },
+            {
+                question: "Pada proses picking, operator mengambil barang dari lokasi yang salah karena label bin hampir sama. Apa yang seharusnya dilakukan untuk mencegah masalah ini?",
+                options: [
+                    "Memberikan label bin yang lebih jelas dengan barcode label.",
+                    "Mengandalkan ingatan operator.",
+                    "Menunda proses picking sampai supervisor hadir.",
+                    "Meminta vendor mengirim barang baru."
+                ],
+                correct: 0
+            },
+            {
+                question: "Seorang staf melakukan pemindahan barang antar bin tanpa mencatatnya di sistem SAP. Hal ini akan berdampak terhadap ?",
+                options: [
+                    "Barang tetap tercatat dengan benar di sistem.",
+                    "Stok fisik dan stok sistem menjadi tidak sinkron.",
+                    "Proses audit tidak terpengaruh.",
+                    "Vendor otomatis menerima notifikasi."
+                ],
+                correct: 1
+            },
+            {
+                question: "Jika prosedur SOP tidak diikuti saat melakukan proses putaway, apa yang sebaiknya dilakukan oleh supervisor?",
+                options: [
+                    "Membiarkan karena barang sudah tersimpan.",
+                    "Membuat laporan deviasi proses dan memberikan corrective action.",
+                    "Menutup proses putaway di sistem tanpa validasi.",
+                    "Menghapus seluruh dokumen terkait."
+                ],
+                correct: 1
+            },
+            {
+                question: "Dalam alur end-to-end warehouse, jika proses receiving terlambat diinput, dampak apa yang paling mungkin terjadi pada proses picking di kemudian hari?",
+                options: [
+                    "Picking bisa tetap dilakukan tanpa hambatan.",
+                    "Picking gagal karena stok belum tercatat tersedia di sistem.",
+                    "Sistem otomatis menambahkan stok.",
+                    "Tidak ada pengaruh terhadap picking."
+                ],
+                correct: 1
+            },
+            {
+                question: "Dalam tahap implementasi SAP WM, blueprint berfungsi untuk …",
+                options: [
+                    "Dokumen acak yang digunakan untuk training.",
+                    "Rancangan proses bisnis yang menjadi dasar konfigurasi sistem.",
+                    "Catatan hasil audit bulanan.",
+                    "Manual teknis hardware scanner."
+                ],
+                correct: 1
+            },
+            {
+                question: "Sistem SAP menunjukkan stok ada di Bin A, tetapi fisik barang sudah dipindahkan ke Bin B oleh operator sebelumnya tanpa update. Apa yang harus dilakukan?",
+                options: [
+                    "Melakukan update transfer bin to bin di SAP agar data sinkron.",
+                    "Menghapus stok di Bin A tanpa catatan.",
+                    "Membiarkan kondisi apa adanya.",
+                    "Mengembalikan barang ke Bin B"
+                ],
+                correct: 0
+            }
+        ];
+
+        let currentUser = { name: '', nik: '', jabatan: '', site: '' };
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        function startQuiz(event) {
+            event.preventDefault();
+            currentUser.name = document.getElementById('input-name').value.trim();
+            currentUser.nik = document.getElementById('input-nik').value.trim();
+            currentUser.jabatan = document.getElementById('input-jabatan').value.trim();
+            currentUser.site = document.getElementById('input-site').value.trim();
+
+            if (!currentUser.name || !currentUser.nik || !currentUser.jabatan || !currentUser.site) return;
+
+            // Update header info
+            document.getElementById('h-name').innerText = currentUser.name;
+            document.getElementById('h-details').innerText = `${currentUser.nik} | ${currentUser.jabatan} | ${currentUser.site}`;
+            document.getElementById('header-user-info').classList.remove('hidden');
+
+            // Switch views
+            document.getElementById('reg-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('question-progress').innerText = `Pertanyaan ${currentQuestionIndex + 1} dari ${questions.length}`;
+            document.getElementById('score-live').innerText = `Terjawab: ${userAnswers.filter(a => a !== null).length}/${questions.length}`;
+            document.getElementById('question-text').innerText = q.question;
+
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const isSelected = userAnswers[currentQuestionIndex] === idx;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-left p-4 rounded-xl border transition flex items-center space-x-3 ${
+                    isSelected 
+                        ? 'bg-amber-500/20 border-amber-500 text-white' 
+                        : 'bg-slate-900 border-slate-700 hover:border-slate-500 text-slate-200'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                        isSelected ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700'
+                    }">${String.fromCharCode(65 + idx)}</span>
+                    <span class="flex-grow text-sm">${opt}</span>
+                `;
+                btn.onclick = () => selectOption(idx);
+                optsContainer.appendChild(btn);
+            });
+
+            // Navigation buttons visibility
+            document.getElementById('btn-prev').classList.toggle('hidden', currentQuestionIndex === 0);
+            const nextBtn = document.getElementById('btn-next');
+            nextBtn.disabled = userAnswers[currentQuestionIndex] === null;
+            nextBtn.innerText = currentQuestionIndex === questions.length - 1 ? 'Selesai & Lihat Hasil' : 'Selanjutnya →';
+        }
+
+        function selectOption(idx) {
+            userAnswers[currentQuestionIndex] = idx;
+            loadQuestion();
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === null) return;
+
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            let correctCount = 0;
+            questions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correct) correctCount++;
+            });
+
+            const finalScore = Math.round((correctCount / questions.length) * 100);
+
+            // Populate result card
+            document.getElementById('res-name').innerText = currentUser.name;
+            document.getElementById('res-nik').innerText = currentUser.nik;
+            document.getElementById('res-jabatan').innerText = currentUser.jabatan;
+            document.getElementById('res-site').innerText = currentUser.site;
+            document.getElementById('res-score').innerText = `${finalScore} / 100 (${correctCount} benar dari ${questions.length})`;
+
+            // Switch views
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('result-card').classList.remove('hidden');
+
+            // --- PROSES MENGIRIM DATA KE GOOGLE SHEETS ---
+            
+            // GANTI TEKS DI BAWAH INI DENGAN "WEB APP URL" DARI GOOGLE APPS SCRIPT ANDA
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbyhd8Fvo9hEkvm_vlJ9BfvjhiPJNI24UcXWylR6rf5lvCoIns_Dujqh5Q0RWVP7RsK43Q/exec'; 
+            
+            const formData = new FormData();
+            formData.append('Nama', currentUser.name);
+            formData.append('NIK', currentUser.nik);
+            formData.append('Jabatan', currentUser.jabatan);
+            formData.append('Site', currentUser.site);
+            formData.append('Score', finalScore);
+
+            const resultIcon = document.getElementById('result-icon');
+            const originalIcon = resultIcon.innerHTML;
+            resultIcon.innerHTML = '⏳'; // Ubah icon jadi loading saat proses kirim
+
+            // Jika URL belum diganti, batalkan pengiriman agar tidak error
+            if(scriptURL === 'MASUKKAN_URL_WEB_APP_APPS_SCRIPT_DISINI') {
+                console.warn('URL Google Sheets belum disetel. Data tidak terkirim.');
+                resultIcon.innerHTML = originalIcon;
+                return;
+            }
+
+            fetch(scriptURL, { method: 'POST', body: formData })
+                .then(response => {
+                    console.log('Sukses menyimpan ke Spreadsheet!', response);
+                    resultIcon.innerHTML = '✅'; // Tanda berhasil terkirim
+                    resultIcon.classList.replace('text-amber-400', 'text-green-500');
+                    resultIcon.classList.replace('border-amber-500/30', 'border-green-500/30');
+                    resultIcon.classList.replace('bg-amber-500/10', 'bg-green-500/10');
+                })
+                .catch(error => {
+                    console.error('Gagal menyimpan!', error.message);
+                    resultIcon.innerHTML = '⚠️'; // Tanda gagal terkirim
+                    resultIcon.classList.replace('text-amber-400', 'text-red-500');
+                });
+        }
+
+        function resetApp() {
+            currentQuestionIndex = 0;
+            userAnswers.fill(null);
+            document.getElementById('reg-form').reset();
+            document.getElementById('header-user-info').classList.add('hidden');
+            document.getElementById('result-card').classList.add('hidden');
+            document.getElementById('reg-card').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
